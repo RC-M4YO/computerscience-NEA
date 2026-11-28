@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <p><a href="{{ url_for('index') }}">← Back to Library</a></p>
+    
+    <h1>{{ book[0] }}</h1>
+    <p><strong>Author:</strong> {{ authorName or "Unknown" }}</p>
+    <!-- Im a css pro B-D -->
+    <h3>Description</h3>
+    <p>{{ book[1] or "No description available." }}</p>
+   <img src = "cover/{{ book[0] }}"/> 
+    <hr>
+   
+    <a href="{{ request.path }}/read">Read Book</a>
+{% endblock %}

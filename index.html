@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>My Book Library</h1>
+    <div class="book-list">
+        {% for book, authorName in bookInfo: %} <!-- thank GOD for this stack overflow user: https://stackoverflow.com/questions/59097245/how-can-i-loop-through-2-elements-at-the-same-time-in-jinja -->
+            <div class="book-item">
+                <h2><a href="{{ url_for('book_detail', book_id=book[0]) }}">{{ book[1] }}</a></h2>
+                <p><strong>Author:</strong> {{ authorName }}</p>
+            </div>
+        {% else %}
+            <p>No books found in the database.</p>
+        {% endfor %}
+        <a href="{{ url_for('sign_out') }}"> sign out </a>
+    </div>
+{% endblock %}

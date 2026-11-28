@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading: {{ book[1] }}</title>
+
+    <style>
+       body{
+           display:grid;
+           grid-template-areas: "left toolbar"
+                                "left reader" ;
+           grid-template-columns: 100px auto;
+           grid-template-rows: 100px auto;
+       } 
+       .sidebar{
+           grid-area: left;
+           
+       }
+
+       body.sidebar-is-collapsed {
+           grid-template-columns: 0px auto; 
+       }
+       #sidebar.collapsed {
+           font-size: 0px;
+           visibility: hidden; 
+       }
+       .toolbar{
+           grid-area: toolbar;
+       }
+       .reader-body{
+           grid-area: reader;
+       }
+
+
+    </style>
+</head>
+<body class="sidebar-is-collapsed">
+
+    
+    <div id="sidebar" class="collapsed">
+        <div class="sidebar-header collapsed">
+            <h3 style="margin:0; font-size:16px;">Chapters</h3>
+        </div>
+        <ul class="chapter-list">
+            {% for ch in chapters %}
+              
+<li>
+   <a href="{{ url_for('read_book', book_id=book[0], chapter_index=loop.index) }}">
+      Chapter {{ loop.index }}
+   </a>
+</li>
+            
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!--a lil toolbar, hopefully will have more stuff soon-->
+    <div id="main-content">
+        <div class="toolbar">
+            <button class="toggle-btn" onclick="toggleSidebar()">toggle sidebars</button>
+            <a href="{{ url_for('book_detail', book_id=book[0]) }}" style="color: #555; text-decoration: none; font-size: 14px;">← Exit Reader</a>
+            <span style="margin-left: auto; font-weight: bold; font-size: 14px;">{{ book[1] }}</span>
+        </div>
+         <!-- next and previous chapter buttons, with more at the end. yes i did copy and paste those little arrows from google-->
+        <div class="nav-footer">
+                {% if current_index > 0 %}
+                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index-1) }}">← Previous</a>
+                {% else %}
+                    <div></div>
+                {% endif %}
+                
+                {% if current_index < chapters|length - 1 %}
+                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index+1) }}">Next →</a>
+                {% else %}
+                    <div></div>
+                {% endif %}
+            </div>
+        <!-- teh actual text, validated with jinja thingy -->
+        <div class="reader-body">
+            <div>
+                {{ current_chapter|safe }}
+            </div>
+            
+            <!-- next and previous, withvalidation, though there is also validation in app.py -->
+            <div class="nav-footer">
+                {% if current_index > 0 %}
+                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index-1) }}">← Previous</a>
+                {% else %}
+                    <div></div>
+                {% endif %}
+                
+                {% if current_index < chapters|length - 1 %}
+                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index+1) }}">Next →</a>
+                {% else %}
+                    <div></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            document.body.classList.toggle('sidebar-is-collapsed');
+// the side bar is huge for one of the books, so i made it toggleable. SOMEHOW THE HARDEST PART
+        }
+       
+    </script>
+</body>
+</html>
+

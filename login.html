@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Login</h2>
+
+    <!-- Display secure feedback messages from Flask -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Securely routing data via POST method -->
+    <form action="{{ url_for('login') }}" method="POST" autocomplete="off">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name='username' required placeholder="Enter username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <input type="text" id="password" name='password' required placeholder="Enter password"> <!-- made as type text isnetad of password for testing-->
+        </div>
+        <button type="submit" class="btn">Sign In</button>
+    </form>
+</div>
+
+</body>
+</html>
+

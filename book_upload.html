@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Upload Book</title>
+</head>
+<body>
+  <h1>Upload EPUB</h1>
+  <form action="/upload_book" method="POST" enctype="multipart/form-data">
+    <div>
+      <label for="epub_file">EPUB File:</label>
+      <input type="file" id="epub_file" name="epub_file" accept=".epub" required />
+    </div>
+    <div>
+      <label for="name">Book Name:</label>
+      <input type="text" id="name" name="name" required />
+    </div>
+
+    <div>
+      <label for="tags">Tags (JSON or comma-separated):</label>
+      <input type="text" id="tags" name="tags" />
+    </div>
+    <button type="submit">Upload</button>
+  </form>
+</body>
+</html>
