@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}upload book{% endblock %}
+
+{% block extraStyles %}
+<style>
+    .uploadSection {
+        background-color: var(--bgColour);
+    }
+
+    .uploadSection h1 {
+        margin: 0 0 24px;
+        color: var(--textColour);
+    }
+
+    .formGroup {
+        margin-bottom: 20px;
+    }
+
+    .formGroup label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--textColour);
+    }
+
+    .formGroup input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: none;
+        background-color: var(--mutedText);
+        color: var(--bgColour);
+    }
+
+    .formGroup input[type="file"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: none;
+        color: var(--textColour);
+    }
+
+    .formGroup input[type="file"]::file-selector-button {
+        margin-right: 12px;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        color: var(--bgColour);
+        background-color: var(--mutedText);
+    }
+
+    .submitBtn {
+        padding: 10px 22px;
+        border: none;
+        border-radius: 4px;
+        background-color: var(--surfaceColour);
+        color: var(--textColour);
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="uploadSection">
+    <h1>Upload EPUB</h1>
+    <form id="uploadBookForm" action="/upload_book" method="POST" enctype="multipart/form-data">
+        <div class="formGroup">
+            <input type="file" id="epub_file" name="epub_file" accept=".epub" required />
+        </div>
+        <div class="formGroup">
+            <label for="name">Book Name:</label>
+            <input type="text" id="name" name="name" required />
+        </div>
+        <div class="formGroup">
+            <label for="tags">Tags (JSON or comma-separated):</label>
+            <input type="text" id="tags" name="tags" />
+        </div>
+        <button type="submit" class="submitBtn">Upload</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block extraScripts %}{% endblock %}
