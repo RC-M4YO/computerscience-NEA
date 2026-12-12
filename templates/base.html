@@ -3,17 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>eBook Library</title>
+    <title>{% block title %}Library{% endblock %}</title>
     <style>
-      
+        :root {
+            --bgColour: #4f311d;
+            --mutedText: #69442c;
+            --surfaceColour: #331e11;
+            --textColour: #f5e6dc;
+            /* --borderColour: #222;  I will probably not have borders, i think they look clunky */
+            --accentText: #427d22;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content:space-between;
+            background-color: var(--bgColour);
+            color: var(--textColour);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .siteHeader {
+	    background-color: var(--surfaceColour);
+            border-radius: 10px;
+            padding: 12px 10px;
+            margin: 30px 100px 0;
+        }
+
+        .siteNav {
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+        }
+
+        .siteNavLinks {
+            display: flex;
+            flex: 1;
+            justify-content: space-between;
+            align-items: center;
+            gap: 48px;
+            padding: 0px 20px;
+        }
+
+        .siteNav a {
+            color: var(--mutedText);
+            text-decoration: none;
+        }
+
+        .siteNav a:hover {
+            color: var(--textColour);
+        }
+         
+        a#home, a:hover#home{
+            color: var(--accentText);
+            text-decoration: none;
+        }
+
+        .siteMain {
+            flex: 1 0 auto;
+        }
+
+        .siteFooter {
+            padding: 18px 28px;
+            margin-top: 48px;
+            font-size: 0.9rem;
+        }
+
+        .siteFooterInner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .footerLinks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footerLinks a {
+            color: var(--mutedText);
+            text-decoration: none;
+        }
+
+        .footerLinks a:hover {
+            color: var(--textColour);
+        }
+
+        .siteVersion {
+            color: var(--mutedText);
+        }
     </style>
+    {% block extraStyles %}{% endblock %}
 </head>
 <body>
-    <div class="container">
+    <header class="siteHeader">
+        <nav class="siteNav">
+            <div class="siteNavLinks">
+                <a id="home" href="{{ url_for('index') }}">rishabh reader</a>
+                <a href="{{ url_for('discover') }}">find a new book</a>
+                <a href="{{ url_for('about') }}">about the site</a>
+	        <a href="{{ url_for('profile') }}">profile</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="siteMain">
         {% block content %}{% endblock %}
-    </div>
+    </main>
+
+    <footer class="siteFooter">
+        <div class="siteFooterInner">
+            <div class="footerLinks">
+                <a href="/contact">contact me</a>
+                <a href="/terms">terms</a>
+                <a href="/privacy">privacy</a>
+            </div>
+            <span class="siteVersion">version 0.2 alpha</span>
+        </div>
+    </footer>
+
+    {% block extraScripts %}{% endblock %}
 </body>
 </html>
-
-
-<!--all pages follow this format, i dont have to keep typing it out -->
