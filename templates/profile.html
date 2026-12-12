@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block extraStyles %}
+<style>
+    .profileHeader {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 0 24px;
+    }
+
+    .pfpImage {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%; /* makes it into a circle*/
+        border: 1px solid;
+        object-fit: cover;
+        gap: 10px;
+    }
+
+    .profileMeta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .librarySection {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 16px;
+        border-radius: 10px;
+    }
+ 
+    .librarySection a{
+        color: var(--textColour);
+        text-decoration: none;
+    }
+
+    .shelfControls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .formatToggleBtn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid;
+        background: var(--bgColour);
+        padding: 6px 10px;
+    }
+
+    .shelfRowGroup {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .bookCollection {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        padding-bottom: 12px;
+        border-bottom: 4px solid;
+    }
+
+    .bookCard {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 110px;
+        gap: 6px;
+    }
+
+    .bookCover {
+        width: 90px;
+        height: 125px;
+        border: 1px solid #222;
+        object-fit: cover;
+    }
+
+    .bookTitle {
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .spineMode .bookCollection {
+        align-items: flex-end;
+        gap: 4px;
+    }
+
+    .spineMode .bookCard {
+        flex-direction: row;
+        width: auto;
+        gap: 0;
+    }
+
+    .spineMode .bookCover {
+        display: none;
+    }
+
+    .spineMode .bookTitle {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        border: 1px solid #222;
+        padding: 8px 4px;
+        min-height: 110px;
+        max-height: 200px;
+    }
+
+    .draggingCard {
+        opacity: 0.45;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set profileData = user %}
+{% set bookMap = books if books is defined else {} %}
+{% set shelfList = (shelves | sort(attribute='shelfRow')) if shelves is defined else [] %}
+
+<section class="profileHeader">
+    <img class="pfpImage" src="{{ url_for('static', filename=profileData.pfppath) }}" alt="{{ profileData.username }} profile picture">
+    <div class="profileMeta">
+        <strong>{{ profileData.username }}</strong>
+        <span>{{ profileData.bio }}</span>
+    </div>
+</section>
+<br>
+<section id="shelfContainer" class="librarySection">
+    <div class="shelfControls">
+        <button id="formatToggleBtn" class="formatToggleBtn" type="button">
+            <span>[-]</span>
+            <span id="formatLabel">Accessibility spines</span>
+        </button>
+    </div>
+    <h1>Your Library</h1>
+    {% for shelfItem in shelfList %}
+        <div class="shelfRowGroup" data-shelf-id="{{ shelfItem.shelfId }}" data-shelf-row="{{ shelfItem.shelfRow }}">
+            <div class="bookCollection">
+                {% for targetBookId in shelfItem.bookIds %}
+                    {% set bookObj = bookMap.get(targetBookId) or bookMap.get(targetBookId | string) %}
+                    {% if bookObj %}
+                        <div class="bookCard" data-book-id="{{ targetBookId }}">
+                            <a href="{{  url_for( "bookDetail" , book_id=targetBookId )  }}">
+                            <img class="bookCover" src="{{ url_for('cover', book_id=targetBookId) }}" alt="{{ bookObj.name }}">
+                            <span class="bookTitle">{{ bookObj.name }}</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block extraScripts %}
+<script>
+    const shelfContainer = document.getElementById("shelfContainer");
+    const formatToggleBtn = document.getElementById("formatToggleBtn");
+    const formatLabel = document.getElementById("formatLabel");
+    let isSpineView = false;
+    let draggedCard = null;
+
+    if (formatToggleBtn && shelfContainer) {
+        formatToggleBtn.addEventListener("click", () => {
+            isSpineView = !isSpineView;
+            shelfContainer.classList.toggle("spineMode", isSpineView);
+            formatLabel.textContent = isSpineView ? "Cover view" : "Accessibility spines";
+        });
+    }
+
+    document.querySelectorAll(".bookCard").forEach((bookCard) => {
+        bookCard.setAttribute("draggable", "true");
+
+        bookCard.addEventListener("dragstart", () => {
+            draggedCard = bookCard;
+            bookCard.classList.add("draggingCard");
+        });
+
+        bookCard.addEventListener("dragend", () => {
+            bookCard.classList.remove("draggingCard");
+            draggedCard = null;
+        });
+
+        bookCard.addEventListener("dragover", (event) => {
+            event.preventDefault();
+        });
+
+        bookCard.addEventListener("drop", (event) => {
+            event.preventDefault();
+            if (!draggedCard || draggedCard === bookCard) {
+                return;
+            }
+            const bookList = bookCard.parentElement;
+            const targetRect = bookCard.getBoundingClientRect();
+            const insertAfter = event.clientX > targetRect.left + targetRect.width / 2;
+            bookList.insertBefore(draggedCard, insertAfter ? bookCard.nextSibling : bookCard);
+        });
+    });
+</script>
+{% endblock %}

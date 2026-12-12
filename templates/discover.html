@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block extraStyles %}
+<style>
+.bookList{
+    padding: 10px;
+    color: var(--mutedText);
+}
+
+.bookList a{
+    text-decoration: none;
+    color: var(--textColour);
+
+}
+
+.bookList a:hover{
+    color: var(--mutedText);
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+    <h1>Discover New Books</h1>
+    <div class="bookList">
+        {% for book, authorName in bookInfo: %} <!-- thank GOD for this stack overflow user: https://stackoverflow.com/questions/59097245/how-can-i-loop-through-2-elements-at-the-same-time-in-jinja -->
+            <div class="bookItem">
+                <h2><a href="{{ url_for('bookDetail', book_id=book.bookId) }}">{{ book.name }}</a></h2>
+                <p><strong>Author:</strong> {{ authorName }}</p>
+            </div>
+        {% else %}
+            <p>No books found in the database.</p>
+        {% endfor %} 
+    </div>
+{% endblock %}

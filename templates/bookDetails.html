@@ -1,15 +1,224 @@
 {% extends 'base.html' %}
 
+{% block extraStyles %}
+<style>
+    .bookPage {
+        --book-cover-width: 240px;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 36px 24px 64px;
+        color: var(--textColour);
+    }
+
+    .backLink {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mutedText);
+        text-decoration: none;
+        font-size: 0.95rem;
+        margin-bottom: 28px;
+    }
+
+    .backLink:hover {
+        color: var(--textColour);
+    }
+
+    .bookFP {
+        display: flex;
+        text-align: center;
+        justify-content: center;
+        gap: 40px;
+        padding: 44px 36px;
+        min-height: 430px;
+    }
+
+    .bookCoverPreview {
+        width: var(--book-cover-width);
+        aspect-ratio: 100 / 141;
+        height: auto;
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: 10px;
+        display: block;
+        background-color: var(--bgColour);
+    }
+
+    .bookInfo {
+        max-width: 240px;
+    }
+
+    .bookTitle {
+        margin: 0 0 10px;
+        font-size: 2rem;
+        line-height: 1.25;
+    }
+
+    .bookAuthor {
+        margin: 0 0 28px;
+        color: var(--mutedText);
+        font-size: 1rem;
+    }
+
+    .bookActions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 36px;
+    }
+
+    .libraryToggleForm {
+        margin: 0;
+    }
+
+    .readBookBtn,
+    .libraryToggleBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 18px;
+        border-radius: 6px;
+        background-color: var(--surfaceColour);
+        color: var(--textColour);
+        font-size: 0.95rem;
+        text-decoration: none;
+        border: none;
+        box-shadow: none;
+        cursor: pointer;
+    }
+
+    .readBookBtn {
+        font-weight: 600;
+    }
+
+    .readBookBtn:hover,
+    .libraryToggleBtn:hover {
+        filter: brightness(1.12);
+    }
+
+    .inLibraryBtn {
+        font-weight: 600;
+    }
+
+    .bookStats {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 12px;
+    }
+
+    .statBox {
+        padding: 16px 18px;
+        border-bottom: 2px dashed var(--mutedText);
+    }
+
+    .statBox:last-child {
+        border-bottom: none;
+    }
+
+    .statLabel {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .bookSection {
+        margin-top: 64px;
+        padding-top: 8px;
+    }
+
+    .tagList {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tagItem {
+        padding: 6px 12px;
+    }
+
+    .tagEmpty {
+        color: var(--mutedText);
+    }
+
+    @media (max-width: 840px) {
+        .bookPage {
+            --book-cover-width: 180px;
+        }
+
+        .bookFP {
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            padding: 28px 20px;
+            min-height: 0;
+        }
+
+        .bookSection {
+            margin-top: 40px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-    <p><a href="{{ url_for('index') }}">← Back to Library</a></p>
-    
-    <h1>{{ book[0] }}</h1>
-    <p><strong>Author:</strong> {{ authorName or "Unknown" }}</p>
-    <!-- Im a css pro B-D -->
-    <h3>Description</h3>
-    <p>{{ book[1] or "No description available." }}</p>
-   <img src = "cover/{{ book[0] }}"/> 
-    <hr>
-   
-    <a href="{{ request.path }}/read">Read Book</a>
+    <div class="bookPage">
+        <a class="backLink" href="{{ url_for('discover') }}">← back to discover</a>
+
+        <section class="bookFP">
+            <img class="bookCoverPreview" src="{{ book.bookId }}/cover" alt="{{ book.name }} cover">
+
+            <div class="bookInfo">
+                <h1 class="bookTitle">{{ book.name }}</h1>
+                <p class="bookAuthor">author: {{ author or "Unknown" }}</p>
+
+                <div class="bookActions">
+                    <a class="readBookBtn" href="{{ request.path }}/read">read book</a>
+
+                    <form class="libraryToggleForm" method="POST" action="{{ url_for('toggleLibraryBook', book_id=book.bookId) }}">
+                        <button id="libraryToggleBtn" class="libraryToggleBtn {% if inLibrary %}inLibraryBtn{% endif %}" type="submit">
+                            {% if inLibrary %}
+                                remove from my library
+                            {% else %}
+                                add to my library
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bookStats">
+                    <div class="statBox">
+                        <span class="statLabel">views</span>
+                        <span>{{ book.numViews }}</span>
+                    </div>
+                    <div class="statBox">
+                        <span class="statLabel">average rating</span>
+                        <span>{{ book.averageRating }}</span>
+                    </div>
+                    <div class="statBox">
+                        <span class="statLabel">ranking</span>
+                        <span>{{ book.ranking }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bookSection">
+            <h3>Associated tags</h3>
+            <ul class="tagList">
+                {% if book.tags %}
+                    {% for tagItem in book.tags %}
+                        <li class="tagItem">{{ tagItem }}</li>
+                    {% endfor %}
+                {% else %}
+                    <li class="tagEmpty">No tags found</li>
+                {% endif %}
+            </ul>
+        </section>
+    </div>
 {% endblock %}
