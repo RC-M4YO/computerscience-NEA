@@ -1,113 +1,209 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reading: {{ book[1] }}</title>
+{% extends 'base.html' %}
 
-    <style>
-       body{
-           display:grid;
-           grid-template-areas: "left toolbar"
-                                "left reader" ;
-           grid-template-columns: 100px auto;
-           grid-template-rows: 100px auto;
-       } 
-       .sidebar{
-           grid-area: left;
-           
-       }
+{% block extraStyles %}
+<style>
+    .readerLayout {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
 
-       body.sidebar-is-collapsed {
-           grid-template-columns: 0px auto; 
-       }
-       #sidebar.collapsed {
-           font-size: 0px;
-           visibility: hidden; 
-       }
-       .toolbar{
-           grid-area: toolbar;
-       }
-       .reader-body{
-           grid-area: reader;
-       }
+    .chapterDrawer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 210px;
+        flex-shrink: 0;
+        border: 1px solid #222;
+        padding: 12px;
+        background-color: var(--surfaceColour);
+    }
 
+    .drawerHidden {
+        display: none;
+    }
 
-    </style>
-</head>
-<body class="sidebar-is-collapsed">
+    .chapterList {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
 
-    
-    <div id="sidebar" class="collapsed">
-        <div class="sidebar-header collapsed">
-            <h3 style="margin:0; font-size:16px;">Chapters</h3>
-        </div>
-        <ul class="chapter-list">
-            {% for ch in chapters %}
-              
-<li>
-   <a href="{{ url_for('read_book', book_id=book[0], chapter_index=loop.index) }}">
-      Chapter {{ loop.index }}
-   </a>
-</li>
-            
+    .readerMain {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        flex: 1;
+    }
+
+    .readerTopBar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        max-width: 720px;
+        gap: 12px;
+    }
+
+    .chapterColumn {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 680px;
+        border: 1px solid #222;
+        padding: 20px 28px;
+        box-sizing: border-box;
+        background-color: var(--surfaceColour);
+    }
+
+    .columnTopRow {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 8px;
+    }
+
+    .settingsIconBtn {
+        border: 1px solid #222;
+        background: #cfe0f5;
+        padding: 4px 8px;
+        cursor: pointer;
+    }
+
+    .chapterContent {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .chapterNavRow {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+        max-width: 680px;
+    }
+
+    .chapterBadge {
+        border: 1px solid #222;
+        padding: 8px 16px;
+        text-align: center;
+    }
+
+    .feedbackBanner {
+        width: 100%;
+        max-width: 680px;
+        border: 1px solid #222;
+        padding: 8px 14px;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .commentsBox {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        max-width: 720px;
+        border: 1px solid #222;
+        padding: 14px;
+        box-sizing: border-box;
+        background-color: var(--surfaceColour); 
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set currentBook = book %}
+{% set chapterItems = chapters if chapters is defined else [] %}
+{% set activeIndex = current_index if current_index is defined else 0 %}
+{% set chapterHtml = current_chapter if current_chapter is defined else '' %}
+
+<div class="readerLayout">
+    <aside id="chapterDrawer" class="chapterDrawer drawerHidden">
+        <h3>Chapters</h3>
+        <ul class="chapterList">
+            {% for ch in chapterItems %}
+                <li>
+                    <a href="{{ url_for('readBook', book_id=currentBook.bookId, chapter_index=loop.index0) }}">
+                        Chapter {{ loop.index }}
+                    </a>
+                </li>
             {% endfor %}
         </ul>
-    </div>
+    </aside>
 
-    <!--a lil toolbar, hopefully will have more stuff soon-->
-    <div id="main-content">
-        <div class="toolbar">
-            <button class="toggle-btn" onclick="toggleSidebar()">toggle sidebars</button>
-            <a href="{{ url_for('book_detail', book_id=book[0]) }}" style="color: #555; text-decoration: none; font-size: 14px;">← Exit Reader</a>
-            <span style="margin-left: auto; font-weight: bold; font-size: 14px;">{{ book[1] }}</span>
+    <section class="readerMain">
+        <div class="readerTopBar">
+            <button id="drawerToggleBtn" class="settingsIconBtn" type="button">Chapters</button>
+            <a href="{{ url_for('bookDetail', book_id=currentBook.bookId) }}">← Exit Reader</a>
+            <span>{{ currentBook.name }}</span>
         </div>
-         <!-- next and previous chapter buttons, with more at the end. yes i did copy and paste those little arrows from google-->
-        <div class="nav-footer">
-                {% if current_index > 0 %}
-                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index-1) }}">← Previous</a>
-                {% else %}
-                    <div></div>
-                {% endif %}
-                
-                {% if current_index < chapters|length - 1 %}
-                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index+1) }}">Next →</a>
-                {% else %}
-                    <div></div>
-                {% endif %}
+
+        <article id="readingColumn" class="chapterColumn">
+            <div class="columnTopRow">
+                <button id="readerSettingsBtn" class="settingsIconBtn" type="button" aria-label="Reader settings">
+                    <span style="font-weight: bold;">+</span>
+                </button>
             </div>
-        <!-- teh actual text, validated with jinja thingy -->
-        <div class="reader-body">
-            <div>
-                {{ current_chapter|safe }}
+            <div class="chapterContent">
+                {{ chapterHtml|safe }}
             </div>
-            
-            <!-- next and previous, withvalidation, though there is also validation in app.py -->
-            <div class="nav-footer">
-                {% if current_index > 0 %}
-                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index-1) }}">← Previous</a>
-                {% else %}
-                    <div></div>
-                {% endif %}
-                
-                {% if current_index < chapters|length - 1 %}
-                    <a class="nav-link" href="{{ url_for('read_book', book_id=book[0], chapter_index=current_index+1) }}">Next →</a>
-                {% else %}
-                    <div></div>
-                {% endif %}
+        </article>
+
+        <nav class="chapterNavRow" aria-label="Chapter navigation">
+            {% if activeIndex > 0 %}
+                <a href="{{ url_for('readBook', book_id=currentBook.bookId, chapter_index=activeIndex - 1) }}">← Previous</a>
+            {% else %}
+                <span>← Previous</span>
+            {% endif %}
+
+            <div class="chapterBadge">
+                Chapter {{ activeIndex + 1 }}
             </div>
+
+            {% if activeIndex < chapterItems|length - 1 %}
+                <a href="{{ url_for('readBook', book_id=currentBook.bookId, chapter_index=activeIndex + 1) }}">Next →</a>
+            {% else %}
+                <span>Next →</span>
+            {% endif %}
+        </nav>
+
+        <div class="feedbackBanner">
+            <span>report bugs, message from me...</span>
         </div>
-    </div>
 
-    <script>
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('collapsed');
-            document.body.classList.toggle('sidebar-is-collapsed');
-// the side bar is huge for one of the books, so i made it toggleable. SOMEHOW THE HARDEST PART
-        }
-       
-    </script>
-</body>
-</html>
+        <section class="commentsBox">
+            <strong>comments</strong>
+            <span>No comments yet.</span>
+        </section>
+    </section>
+</div>
+{% endblock %}
 
+{% block extraScripts %}
+<script>
+    const drawerToggleBtn = document.getElementById("drawerToggleBtn");
+    const chapterDrawer = document.getElementById("chapterDrawer");
+    const readerSettingsBtn = document.getElementById("readerSettingsBtn");
+    const readingColumn = document.getElementById("readingColumn");
+    let isLargeFont = false;
+
+    if (drawerToggleBtn && chapterDrawer) {
+        drawerToggleBtn.addEventListener("click", () => {
+            chapterDrawer.classList.toggle("drawerHidden");
+        });
+    }
+
+    if (readerSettingsBtn && readingColumn) {
+        readerSettingsBtn.addEventListener("click", () => {
+            isLargeFont = !isLargeFont;
+            readingColumn.style.maxWidth = isLargeFont ? "820px" : "680px";
+        });
+    }
+</script>
+{% endblock %}
